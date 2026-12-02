@@ -1,0 +1,3 @@
+Fix ``python-config.py`` failing to start at its configured location
+in ``--enable-relocatable`` builds with a nested ``--with-platlibdir``
+directory.
