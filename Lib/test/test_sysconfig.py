@@ -746,7 +746,15 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
         if not os.path.exists(script):
             self.skipTest(f'{script} not found')
         with open(script, encoding='utf-8') as f:
-            self.assertNotIn(get_config_var('EXENAME'), f.readline())
+            shebang = f.readline().rstrip('\n')
+        # The Makefile selects the header using the prefix from configure.
+        config = sysconfig._get_sysconfigdata()
+        if config['BINDIR'] == config['prefix'] + '/bin':
+            self.assertNotIn(config['EXENAME'], shebang)
+        else:
+            self.assertEqual(shebang, '#!' + config['EXENAME'])
+            if sysconfig._installation_is_relocated():
+                return
         proc = subprocess.run([script, '--prefix'],
                               capture_output=True, text=True, check=True)
         self.assertEqual(os.path.realpath(proc.stdout.rstrip('\n')),
