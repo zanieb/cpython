@@ -2940,10 +2940,13 @@ BIN_SCRIPT_HEADER= \
 		printf '%s\n' '\#!$(EXENAME)'; \
 	fi
 
-# For python-config.py in $(LIBPL), three directories below $(prefix).
+# For python-config.py in $(LIBPL), use the relative path only when it
+# reaches the configured interpreter.
+LIBPL_RELATIVE_PYTHON=../../../bin/python$(LDVERSION)$(EXE)
 LIBPL_SCRIPT_HEADER= \
-	if test "$(RELOCATABLE)" = yes && test '$(BINDIR)' = '$(prefix)/bin'; then \
-		sed "s,@PYTHON@,../../../bin/python$(LDVERSION)$(EXE)," $(srcdir)/Misc/relocatable-script-header.in; \
+	if test "$(RELOCATABLE)" = yes && test '$(BINDIR)' = '$(prefix)/bin' && \
+		test '$(abspath $(LIBPL)/$(LIBPL_RELATIVE_PYTHON))' = '$(abspath $(EXENAME))'; then \
+		sed "s,@PYTHON@,$(LIBPL_RELATIVE_PYTHON)," $(srcdir)/Misc/relocatable-script-header.in; \
 	else \
 		printf '%s\n' '\#!$(EXENAME)'; \
 	fi

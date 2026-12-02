@@ -749,7 +749,9 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
             shebang = f.readline().rstrip('\n')
         # The Makefile selects the header using the prefix from configure.
         config = sysconfig._get_sysconfigdata()
-        if config['BINDIR'] == config['prefix'] + '/bin':
+        wrapper_bindir = os.path.normpath(os.path.join(config['LIBPL'], '../../../bin'))
+        if (config['BINDIR'] == config['prefix'] + '/bin'
+                and wrapper_bindir == os.path.normpath(config['BINDIR'])):
             self.assertNotIn(config['EXENAME'], shebang)
         else:
             self.assertEqual(shebang, '#!' + config['EXENAME'])
